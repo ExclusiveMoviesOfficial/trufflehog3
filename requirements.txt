@@ -1,4 +1,10 @@
 attrs==24.2.0
-GitPython==3.1.43
-Jinja2==3.1.4
+# GitPython 3.1.43 -> 3.2.1: deliberate divergence from upstream for a security pin.
+# 3.1.43 carries 37 advisories and 3.2.1 is the release that closes them; the
+# organisation's own consumer manifest already records this fix, this fork's
+# manifest was the copy that was left behind.
+GitPython==3.2.1
+# Jinja2 3.1.4 -> 3.1.6: same reason, same divergence. 3.1.4 is inside the
+# advisory range, 3.1.6 is the release the consumer manifest already uses.
+Jinja2==3.1.6
 PyYAML==6.0.2
