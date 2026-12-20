@@ -1,5 +1,6 @@
 """Supported search sources."""
 
+import fnmatch
 import git
 import os
 
@@ -154,6 +155,8 @@ def _diffiter(
     >>> branch = _get_branches(repo, "master")[0]
     >>> len(list(_diffiter(diff, c1, branch, ["tests/*"])))
     6
+    >>> len(list(_diffiter(diff, c1, branch, ["tests/**/*"])))
+    6
 
     """
     exclude_set = DEFAULT_EXCLUDE_SET | set(exclude or [])
@@ -225,6 +228,13 @@ def _match(path: str, patterns: Iterable[str] = None) -> Optional[str]:
     ----
     Return None if `patterns` is empty or not set.
 
+    Patterns are matched with `fnmatch`, so `*` crosses directory separators: `tests/*` excludes
+    `tests/data/trufflehog.json`, and `*.py` matches a Python file at any depth or at an absolute path.
+    `**` is accepted and behaves as `*`, so a pattern written for a full-path matcher keeps the meaning
+    its author intended. This is a deliberate divergence from upstream trufflehog3, which matched with
+    `Path.full_match`; there `*` does not cross a separator, so `tests/*` reached nothing below the
+    first level and `*.py` did not match an absolute path - an operator's exclude was silently inert.
+
     Examples
     --------
     Basic usage examples
@@ -235,18 +245,23 @@ def _match(path: str, patterns: Iterable[str] = None) -> Optional[str]:
     True
     >>> _match(".trufflehog.yml", ["*.txt", "*.yml"])
     '*.yml'
-    >>> _match(".git/hooks/update.sample", [".git/*"]) is None
-    True
+    >>> _match("tests/data/trufflehog.json", ["tests/*"])
+    'tests/*'
+    >>> _match("/path/to/code.py", ["*.py"])
+    '*.py'
+    >>> _match(".git/hooks/update.sample", [".git/*"])
+    '.git/*'
     >>> _match(".git/hooks/update.sample", [".git/**/*"])
     '.git/**/*'
+    >>> _match("src/deep/nested/code.py", ["tests/*"]) is None
+    True
 
     """
     if not patterns:
         return None
 
-    fpath = Path(path)
     for glob in patterns:
-        if fpath.full_match(glob):
+        if fnmatch.fnmatch(path, glob):
             return glob
 
     return None

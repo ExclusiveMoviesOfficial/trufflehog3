@@ -72,6 +72,14 @@ password = ""  # nosecret: generic.password
 
 If for some reason you would like to avoid such behavior, there is a new `--ignore-nosecret` CLI flag which will tell trufflehog3 to ignore all inline comments.
 
+### Path Excludes
+
+`-e/--exclude` and the `exclude` list in `.trufflehog3.yml` take path patterns, and `*` crosses directories:
+`tests/*` excludes everything under `tests/`, `*.py` excludes a Python file at any depth or at an absolute path,
+and `**` is accepted as an alias for `*`. Upstream trufflehog3 matched with `Path.full_match`, where `*` stops at a
+directory separator, so `tests/*` reached nothing below the first level and `*.py` did not match an absolute path -
+the pattern was accepted and excluded nothing, without saying so.
+
 ### Incremental Scan
 
 You can now run an incremental scan by specifying the path to the baseline JSON report as `-i/--incremental` CLI argument. In this case, only the new issues compared to the baseline will be reported.
