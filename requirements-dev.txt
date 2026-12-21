@@ -3,6 +3,6 @@ exrex==0.10.5
 keyring==25.5.0
 mypy==1.13.0
 pdoc3==0.11.1
-pytest==8.3.3
+pytest==9.2.0
 pytest-cov==6.0.0
 twine==5.1.1
